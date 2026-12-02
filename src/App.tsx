@@ -251,7 +251,7 @@ export default function App() {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 md:pl-64 flex flex-col min-h-dvh">
+      <div className="flex-1 min-w-0 md:pl-64 flex flex-col min-h-dvh">
         {/* MOBILE TOP BAR */}
         <header className="md:hidden sticky top-0 z-30 bg-[var(--bg-canvas)]/88 backdrop-blur-md border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">

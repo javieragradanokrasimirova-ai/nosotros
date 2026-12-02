@@ -37,5 +37,9 @@ create policy "couple_space_update"
   using (true)
   with check (true);
 
+-- Activar permisos para roles anon y authenticated (requerido en proyectos nuevos de Supabase)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on table public.couple_spaces to anon, authenticated;
+
 -- Activar sincronización en tiempo real (WebSockets instantáneos entre ambos móviles)
 alter publication supabase_realtime add table public.couple_spaces;
