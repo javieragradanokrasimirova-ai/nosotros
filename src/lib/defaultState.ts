@@ -8,7 +8,6 @@ export function createInitialState(): AppState {
   const in14Days = addDays(today, 14);
   const nowISO = new Date().toISOString();
 
-  // Pick Dec 24 of current year (or next year if already passed) for the user's doctor example
   const now = new Date();
   const dec24Year = now.getMonth() === 11 && now.getDate() > 24 ? now.getFullYear() + 1 : now.getFullYear();
   const dec24 = `${dec24Year}-12-24`;
@@ -25,15 +24,15 @@ export function createInitialState(): AppState {
           id: 'a',
           name: 'Javi',
           initial: 'J',
-          color: '#C85A32',
-          softBg: '#FDF2EE',
+          color: '#E05A47',
+          softBg: '#FEF1EF',
         },
         b: {
           id: 'b',
           name: 'Ella',
           initial: 'E',
-          color: '#3D7A5A',
-          softBg: '#EEF6F1',
+          color: '#2563EB',
+          softBg: '#EFF6FF',
         },
       },
     },
@@ -120,7 +119,7 @@ export function createInitialState(): AppState {
       {
         id: 'list-compra',
         title: 'Lista de la compra',
-        emoji: '🛒',
+        emoji: 'shopping',
         updatedAt: nowISO,
         items: [
           { id: 'li-1', text: 'Leche de avena', done: false, addedBy: 'b', createdAt: nowISO },
@@ -132,7 +131,7 @@ export function createInitialState(): AppState {
       {
         id: 'list-pelis',
         title: 'Películas y series',
-        emoji: '🎬',
+        emoji: 'film',
         updatedAt: nowISO,
         items: [
           { id: 'li-5', text: 'Past Lives', done: false, addedBy: 'b', createdAt: nowISO },
@@ -142,7 +141,7 @@ export function createInitialState(): AppState {
       {
         id: 'list-tareas',
         title: 'Pendientes de casa',
-        emoji: '🏡',
+        emoji: 'home',
         updatedAt: nowISO,
         items: [
           { id: 'li-7', text: 'Pedir cita ITV coche', done: false, addedBy: 'a', createdAt: nowISO },
@@ -154,7 +153,7 @@ export function createInitialState(): AppState {
       {
         id: 'note-1',
         title: 'No olvidar para el viaje',
-        content: 'Cargadores, adaptador, dni, gafas de sol y reservar parking del aeropuerto.',
+        content: 'Cargadores, adaptador, DNI, gafas de sol y reservar parking del aeropuerto.',
         tone: 'sand',
         pinned: true,
         author: 'b',
@@ -175,7 +174,7 @@ export function createInitialState(): AppState {
         id: 'cd-1',
         title: 'Escapada de fin de semana',
         targetDate: in14Days,
-        emoji: '✈️',
+        emoji: 'plane',
         accent: 'both',
         note: 'Maletas listas el día de antes',
         createdBy: 'a',
@@ -185,7 +184,7 @@ export function createInitialState(): AppState {
         id: 'cd-2',
         title: 'Nochebuena',
         targetDate: dec24,
-        emoji: '✨',
+        emoji: 'sparkles',
         accent: 'both',
         note: 'Cena en familia',
         createdBy: 'b',

@@ -79,7 +79,7 @@ export const EventRow: React.FC<EventRowProps> = ({
             {event.title}
           </h3>
           {event.time && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-[var(--ink-secondary)] shrink-0 mt-0.5">
+            <span className="inline-flex items-center gap-1 font-mono-num text-xs font-semibold text-[var(--ink-secondary)] shrink-0 mt-0.5">
               <Clock className="w-3 h-3 text-[var(--ink-muted)]" />
               {event.time}
             </span>

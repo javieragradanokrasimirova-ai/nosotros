@@ -102,8 +102,11 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       >
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-full bg-[var(--bg-subtle)] flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-[#C85A32]" />
+            <span
+              className="w-7 h-7 rounded-xl flex items-center justify-center text-white"
+              style={{ backgroundColor: getOwnerColor(effectiveOwner, settings) }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
             </span>
             <div>
               <h2 className="text-sm font-semibold">Apuntar en 2 segundos</h2>

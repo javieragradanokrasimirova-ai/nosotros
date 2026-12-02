@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { Check, Plus, Trash2, Sparkles } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { AppState } from '../types';
+import {
+  EmptyChecklistIllustration,
+  LIST_ICON_OPTIONS,
+  VectorIconBadge,
+} from '../components/AppArtwork';
 
 interface ListsViewProps {
   state: AppState;
-  onAddList: (title: string, emoji: string) => void;
+  onAddList: (title: string, iconId: string) => void;
   onDeleteList: (listId: string) => void;
   onAddItem: (listId: string, text: string) => void;
   onToggleItem: (listId: string, itemId: string) => void;
   onDeleteItem: (listId: string, itemId: string) => void;
   onClearCompleted: (listId: string) => void;
 }
-
-const EMOJI_CHOICES = ['🛒', '🎬', '🏡', '✈️', '🎁', '🍽️', '📚', '💡'];
 
 export const ListsView: React.FC<ListsViewProps> = ({
   state,
@@ -27,7 +30,7 @@ export const ListsView: React.FC<ListsViewProps> = ({
   const [newItemText, setNewItemText] = useState('');
   const [creatingList, setCreatingList] = useState(false);
   const [newListTitle, setNewListTitle] = useState('');
-  const [newListEmoji, setNewListEmoji] = useState('📝');
+  const [newListIcon, setNewListIcon] = useState('shopping');
 
   const activeList =
     state.lists.find((l) => l.id === selectedListId) || state.lists[0] || null;
@@ -42,7 +45,7 @@ export const ListsView: React.FC<ListsViewProps> = ({
   const handleCreateList = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newListTitle.trim()) return;
-    onAddList(newListTitle.trim(), newListEmoji);
+    onAddList(newListTitle.trim(), newListIcon);
     setNewListTitle('');
     setCreatingList(false);
   };
@@ -54,44 +57,50 @@ export const ListsView: React.FC<ListsViewProps> = ({
     <div className="space-y-6 animate-fade-up">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+          <p className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
             Sincronizado al instante
           </p>
-          <h1 className="font-serif-display text-3xl tracking-tight mt-0.5">
+          <h1 className="font-display font-bold text-3xl mt-0.5">
             Listas compartidas
           </h1>
         </div>
         <button
           type="button"
           onClick={() => setCreatingList((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold bg-[var(--ink-primary)] text-[var(--bg-surface)] cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--ink-primary)] text-[var(--bg-surface)] cursor-pointer shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           Nueva lista
         </button>
       </div>
 
-      {/* Create new list inline card */}
+      {/* Create new list inline card with curated vector icons */}
       {creatingList && (
         <form
           onSubmit={handleCreateList}
           className="surface-card rounded-2xl p-4 space-y-3 animate-fade-up"
         >
-          <div className="flex items-center gap-2 flex-wrap">
-            {EMOJI_CHOICES.map((em) => (
-              <button
-                key={em}
-                type="button"
-                onClick={() => setNewListEmoji(em)}
-                className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center cursor-pointer transition-all ${
-                  newListEmoji === em
-                    ? 'bg-[var(--ink-primary)] scale-105'
-                    : 'bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)]'
-                }`}
-              >
-                {em}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {LIST_ICON_OPTIONS.map((opt) => {
+              const Icon = opt.icon;
+              const selected = newListIcon === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setNewListIcon(opt.id)}
+                  title={opt.label}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-all border ${
+                    selected
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-surface)] border-transparent'
+                      : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-transparent hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
           <div className="flex gap-2">
             <input
@@ -100,11 +109,11 @@ export const ListsView: React.FC<ListsViewProps> = ({
               onChange={(e) => setNewListTitle(e.target.value)}
               placeholder="Nombre de la lista (ej. Restaurantes, Maleta...)"
               autoFocus
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[var(--bg-subtle)] text-sm outline-none"
+              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[var(--bg-subtle)] text-sm outline-none"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--ink-primary)] text-[var(--bg-surface)] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--ink-primary)] text-[var(--bg-surface)] cursor-pointer shrink-0"
             >
               Crear
             </button>
@@ -122,18 +131,18 @@ export const ListsView: React.FC<ListsViewProps> = ({
               key={list.id}
               type="button"
               onClick={() => setSelectedListId(list.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer border ${
+              className={`inline-flex items-center gap-2.5 pl-2.5 pr-3.5 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer border ${
                 isSelected
                   ? 'bg-[var(--ink-primary)] text-[var(--bg-surface)] border-transparent shadow-sm'
                   : 'surface-card text-[var(--ink-primary)] hover:border-[var(--border-strong)]'
               }`}
             >
-              <span>{list.emoji}</span>
+              <VectorIconBadge iconId={list.emoji} size="sm" />
               <span>{list.title}</span>
               <span
-                className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums ${
+                className={`font-mono-num text-[11px] px-1.5 py-0.5 rounded-full ${
                   isSelected
-                    ? 'bg-white/20 text-white dark:bg-black/20 dark:text-black'
+                    ? 'bg-white/20 text-white dark:bg-black/25 dark:text-black'
                     : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
                 }`}
               >
@@ -148,17 +157,19 @@ export const ListsView: React.FC<ListsViewProps> = ({
       {activeList ? (
         <div className="surface-card rounded-3xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="text-2xl">{activeList.emoji}</span>
-              <div>
-                <h2 className="font-serif-display text-2xl leading-tight">{activeList.title}</h2>
+            <div className="flex items-center gap-3 min-w-0">
+              <VectorIconBadge iconId={activeList.emoji} size="lg" />
+              <div className="min-w-0">
+                <h2 className="font-display font-bold text-2xl leading-tight truncate">
+                  {activeList.title}
+                </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
                   {pendingItems.length} pendiente{pendingItems.length === 1 ? '' : 's'}
                   {completedItems.length > 0 ? ` · ${completedItems.length} completados` : ''}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               {completedItems.length > 0 && (
                 <button
                   type="button"
@@ -188,12 +199,12 @@ export const ListsView: React.FC<ListsViewProps> = ({
               value={newItemText}
               onChange={(e) => setNewItemText(e.target.value)}
               placeholder={`Añadir a ${activeList.title.toLowerCase()}...`}
-              className="flex-1 px-4 py-3 rounded-2xl bg-[var(--bg-subtle)] text-sm font-medium outline-none border border-transparent focus:border-[var(--border-strong)]"
+              className="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-[var(--bg-subtle)] text-sm font-medium outline-none border border-transparent focus:border-[var(--border-strong)]"
             />
             <button
               type="submit"
               disabled={!newItemText.trim()}
-              className="px-4 py-3 rounded-2xl text-sm font-semibold bg-[var(--ink-primary)] text-[var(--bg-surface)] disabled:opacity-35 transition-transform active:scale-95 cursor-pointer"
+              className="px-4 py-3 rounded-2xl text-sm font-semibold bg-[var(--ink-primary)] text-[var(--bg-surface)] disabled:opacity-35 transition-transform active:scale-95 cursor-pointer shrink-0"
             >
               Añadir
             </button>
@@ -202,9 +213,11 @@ export const ListsView: React.FC<ListsViewProps> = ({
           {/* Items */}
           <div className="space-y-1.5 pt-1">
             {pendingItems.length === 0 && completedItems.length === 0 && (
-              <div className="py-8 text-center space-y-1 text-[var(--ink-muted)]">
-                <Sparkles className="w-6 h-6 mx-auto opacity-60" />
-                <p className="text-sm">Lista vacía. Añade lo primero arriba.</p>
+              <div className="py-8 text-center flex flex-col items-center gap-2 text-[var(--ink-muted)]">
+                <EmptyChecklistIllustration className="w-24 h-20" />
+                <p className="text-sm font-medium text-[var(--ink-secondary)]">
+                  Lista vacía. Añade lo primero arriba.
+                </p>
               </div>
             )}
 

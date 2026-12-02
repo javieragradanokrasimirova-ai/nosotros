@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Lock, ArrowRight } from 'lucide-react';
 import { PartnerId, SpaceSettings } from '../types';
 
+import { BrandMark } from './AppArtwork';
+
 interface PinGateProps {
   settings: SpaceSettings;
   onUnlock: (partner: PartnerId) => void;
@@ -27,23 +29,14 @@ export const PinGate: React.FC<PinGateProps> = ({ settings, onUnlock }) => {
     <div className="min-h-dvh flex items-center justify-center p-5 bg-[var(--bg-canvas)]">
       <div className="w-full max-w-sm surface-card rounded-3xl p-7 animate-sheet-up">
         <div className="flex items-center justify-center mb-5">
-          <div className="relative flex items-center">
-            <span
-              className="w-11 h-11 rounded-full flex items-center justify-center text-white font-semibold text-base shadow-sm"
-              style={{ backgroundColor: settings.partners.a.color }}
-            >
-              {settings.partners.a.initial}
-            </span>
-            <span
-              className="w-11 h-11 -ml-3 rounded-full flex items-center justify-center text-white font-semibold text-base shadow-sm ring-2 ring-[var(--bg-surface)]"
-              style={{ backgroundColor: settings.partners.b.color }}
-            >
-              {settings.partners.b.initial}
-            </span>
-          </div>
+          <BrandMark
+            colorA={settings.partners.a.color}
+            colorB={settings.partners.b.color}
+            size={48}
+          />
         </div>
 
-        <h1 className="font-serif-display text-3xl text-center tracking-tight mb-1">
+        <h1 className="font-display font-bold text-3xl text-center tracking-tight mb-1">
           {settings.appName}
         </h1>
         <p className="text-sm text-center text-[var(--ink-secondary)] mb-6">

@@ -32,7 +32,7 @@ interface SettingsViewProps {
   onInstallPWA: () => void;
 }
 
-const COLOR_PRESETS = ['#C85A32', '#3D7A5A', '#3B5998', '#B45309', '#9D3B68', '#0F766E'];
+const COLOR_PRESETS = ['#E05A47', '#2563EB', '#0D9488', '#7C3AED', '#D97706', '#DB2777'];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   state,
@@ -104,10 +104,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-up max-w-2xl">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+        <p className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
           Personalización y sincronización
         </p>
-        <h1 className="font-serif-display text-3xl tracking-tight mt-0.5">Ajustes</h1>
+        <h1 className="font-display font-bold text-3xl mt-0.5">Ajustes</h1>
       </div>
 
       {/* Android PWA Install Banner */}
@@ -136,7 +136,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* 1. Personalización de pareja */}
       <section className="surface-card rounded-3xl p-5 space-y-4">
-        <h2 className="font-serif-display text-xl">Vuestro espacio</h2>
+        <h2 className="font-display font-bold text-xl">Vuestro espacio</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -234,7 +234,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               ) : (
                 <Sun className="w-4 h-4" />
               )}
-              Aspecto: {state.settings.theme === 'dark' ? 'Noche' : 'Papel claro'}
+              Aspecto: {state.settings.theme === 'dark' ? 'Oscuro' : 'Claro'}
             </span>
             <span className="text-xs text-[var(--ink-muted)]">Cambiar</span>
           </button>
@@ -259,7 +259,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <section className="surface-card rounded-3xl p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-serif-display text-xl flex items-center gap-2">
+            <h2 className="font-display font-bold text-xl flex items-center gap-2">
               <Cloud className="w-5 h-5 text-[var(--ink-secondary)]" />
               Sincronización en tiempo real (Supabase)
             </h2>
@@ -343,7 +343,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* 3. Copias de seguridad */}
       <section className="surface-card rounded-3xl p-5 space-y-3">
-        <h2 className="font-serif-display text-xl">Datos y copia de seguridad</h2>
+        <h2 className="font-display font-bold text-xl">Datos y copia de seguridad</h2>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

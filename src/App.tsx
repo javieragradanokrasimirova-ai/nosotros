@@ -15,6 +15,7 @@ import { useCoupleStore } from './lib/useCoupleStore';
 import { PinGate } from './components/PinGate';
 import { QuickCaptureModal } from './components/QuickCaptureModal';
 import { EventModal } from './components/EventModal';
+import { BrandMark } from './components/AppArtwork';
 import { TodayView } from './views/TodayView';
 import { CalendarView } from './views/CalendarView';
 import { ListsView } from './views/ListsView';
@@ -54,7 +55,6 @@ export default function App() {
     return localStorage.getItem(UNLOCKED_SESSION_KEY) === 'true';
   });
 
-  // Listen for Android Chrome PWA install prompt
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
@@ -64,7 +64,6 @@ export default function App() {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  // Global keyboard shortcut Ctrl+K / Cmd+K for 2-second Quick Capture
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -152,47 +151,57 @@ export default function App() {
     </button>
   );
 
+  const partnerSwitcher = (
+    <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+      {(['a', 'b'] as PartnerId[]).map((pid) => {
+        const p = store.state.settings.partners[pid];
+        const active = store.activePartner === pid;
+        return (
+          <button
+            key={pid}
+            type="button"
+            onClick={() => store.setActivePartner(pid)}
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              active ? 'text-white shadow-xs' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+            }`}
+            style={active ? { backgroundColor: p.color } : undefined}
+          >
+            <span className="max-w-[72px] truncate">{p.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="min-h-dvh flex bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      {/* DESKTOP SIDEBAR */}
-      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-6 justify-between">
-        <div className="space-y-6">
-          {/* Brand */}
-          <div className="px-2 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center">
-                <span
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-bold"
-                  style={{ backgroundColor: store.state.settings.partners.a.color }}
-                >
-                  {store.state.settings.partners.a.initial}
-                </span>
-                <span
-                  className="w-6 h-6 -ml-2 rounded-full flex items-center justify-center text-white text-[10px] font-bold ring-2 ring-[var(--bg-surface)]"
-                  style={{ backgroundColor: store.state.settings.partners.b.color }}
-                >
-                  {store.state.settings.partners.b.initial}
-                </span>
-              </div>
-              <span className="font-serif-display text-xl tracking-tight">
+    <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* TOP NAVIGATION SHELL — Centered floating pill nav on desktop, crisp header on mobile */}
+      <header className="sticky top-0 z-30 glass-bar border-b border-[var(--border-hairline)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          {/* Left: Custom BrandMark + Name */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('today')}
+              className="flex items-center gap-2.5 cursor-pointer group"
+            >
+              <BrandMark
+                colorA={store.state.settings.partners.a.color}
+                colorB={store.state.settings.partners.b.color}
+                size={32}
+              />
+              <span className="font-display font-bold text-lg tracking-tight truncate">
                 {store.state.settings.appName}
               </span>
-            </div>
+            </button>
+            <span className="hidden sm:inline-flex">{syncBadge}</span>
           </div>
 
-          {/* Quick Add Primary CTA */}
-          <button
-            type="button"
-            onClick={() => setQuickOpen(true)}
-            className="w-full py-2.5 px-3.5 rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-[0.98] cursor-pointer"
-            style={{ backgroundColor: currentPartner.color }}
+          {/* Center: Floating Segmented Navigation Pill (Desktop / Tablet md+) */}
+          <nav
+            aria-label="Navegación principal"
+            className="hidden md:flex items-center gap-0.5 p-1 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
           >
-            <Plus className="w-4 h-4" />
-            Apuntar rápido
-          </button>
-
-          {/* Navigation */}
-          <nav className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -201,158 +210,105 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-semibold'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  <Icon className="w-[18px] h-[18px]" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Footer: Active Partner Switcher & Sync Status */}
-        <div className="space-y-3 pt-4 border-t border-[var(--border-hairline)]">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-              Soy
-            </span>
-            {syncBadge}
-          </div>
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--bg-subtle)]">
-            {(['a', 'b'] as PartnerId[]).map((pid) => {
-              const p = store.state.settings.partners[pid];
-              const active = store.activePartner === pid;
-              return (
-                <button
-                  key={pid}
-                  type="button"
-                  onClick={() => store.setActivePartner(pid)}
-                  className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     active
                       ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-xs'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: p.color }}
-                  />
-                  <span className="truncate">{p.name}</span>
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
+          </nav>
+
+          {/* Right: Partner Switcher + Quick Add */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="sm:hidden">{syncBadge}</span>
+            {partnerSwitcher}
+            <button
+              type="button"
+              onClick={() => setQuickOpen(true)}
+              className="hidden md:inline-flex items-center gap-1.5 pl-3 pr-3.5 py-1.5 rounded-full text-xs font-semibold text-white shadow-xs transition-transform active:scale-95 cursor-pointer"
+              style={{ backgroundColor: currentPartner.color }}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Apuntar</span>
+            </button>
           </div>
         </div>
-      </aside>
+      </header>
 
-      {/* MAIN CONTENT AREA */}
-      <div className="flex-1 min-w-0 md:pl-64 flex flex-col min-h-dvh">
-        {/* MOBILE TOP BAR */}
-        <header className="md:hidden sticky top-0 z-30 bg-[var(--bg-canvas)]/88 backdrop-blur-md border-b border-[var(--border-hairline)] px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-serif-display text-xl tracking-tight">
-              {store.state.settings.appName}
-            </span>
-            {syncBadge}
-          </div>
+      {/* MAIN CONTENT */}
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-28 md:pb-14 min-w-0">
+        {activeTab === 'today' && (
+          <TodayView
+            state={store.state}
+            activePartner={store.activePartner}
+            onToggleOccurrence={store.toggleEventOccurrence}
+            onEditEvent={openEditEvent}
+            onOpenQuickCapture={() => setQuickOpen(true)}
+            onOpenNewEvent={openNewEvent}
+            onNavigate={setActiveTab}
+          />
+        )}
 
-          {/* 1-tap Partner Switcher on Mobile */}
-          <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
-            {(['a', 'b'] as PartnerId[]).map((pid) => {
-              const p = store.state.settings.partners[pid];
-              const active = store.activePartner === pid;
-              return (
-                <button
-                  key={pid}
-                  type="button"
-                  onClick={() => store.setActivePartner(pid)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                    active
-                      ? 'text-white shadow-xs'
-                      : 'text-[var(--ink-secondary)]'
-                  }`}
-                  style={active ? { backgroundColor: p.color } : undefined}
-                >
-                  <span>{p.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </header>
+        {activeTab === 'calendar' && (
+          <CalendarView
+            state={store.state}
+            onToggleOccurrence={store.toggleEventOccurrence}
+            onEditEvent={openEditEvent}
+            onOpenNewEvent={openNewEvent}
+          />
+        )}
 
-        <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-28 md:pb-12">
-          {activeTab === 'today' && (
-            <TodayView
-              state={store.state}
-              activePartner={store.activePartner}
-              onToggleOccurrence={store.toggleEventOccurrence}
-              onEditEvent={openEditEvent}
-              onOpenQuickCapture={() => setQuickOpen(true)}
-              onOpenNewEvent={openNewEvent}
-              onNavigate={setActiveTab}
-            />
-          )}
+        {activeTab === 'lists' && (
+          <ListsView
+            state={store.state}
+            onAddList={store.addList}
+            onDeleteList={store.deleteList}
+            onAddItem={store.addListItem}
+            onToggleItem={store.toggleListItem}
+            onDeleteItem={store.deleteListItem}
+            onClearCompleted={store.clearCompletedListItems}
+          />
+        )}
 
-          {activeTab === 'calendar' && (
-            <CalendarView
-              state={store.state}
-              onToggleOccurrence={store.toggleEventOccurrence}
-              onEditEvent={openEditEvent}
-              onOpenNewEvent={openNewEvent}
-            />
-          )}
+        {activeTab === 'notes' && (
+          <NotesView
+            state={store.state}
+            onAddNote={store.addNote}
+            onUpdateNote={store.updateNote}
+            onDeleteNote={store.deleteNote}
+            onAddCountdown={store.addCountdown}
+            onUpdateCountdown={store.updateCountdown}
+            onDeleteCountdown={store.deleteCountdown}
+          />
+        )}
 
-          {activeTab === 'lists' && (
-            <ListsView
-              state={store.state}
-              onAddList={store.addList}
-              onDeleteList={store.deleteList}
-              onAddItem={store.addListItem}
-              onToggleItem={store.toggleListItem}
-              onDeleteItem={store.deleteListItem}
-              onClearCompleted={store.clearCompletedListItems}
-            />
-          )}
-
-          {activeTab === 'notes' && (
-            <NotesView
-              state={store.state}
-              onAddNote={store.addNote}
-              onUpdateNote={store.updateNote}
-              onDeleteNote={store.deleteNote}
-              onAddCountdown={store.addCountdown}
-              onDeleteCountdown={store.deleteCountdown}
-            />
-          )}
-
-          {activeTab === 'settings' && (
-            <SettingsView
-              state={store.state}
-              supabaseConfig={store.supabaseConfig}
-              syncStatus={store.syncStatus}
-              syncError={store.syncError}
-              onUpdateSettings={store.updateSettings}
-              onUpdateSupabaseConfig={store.updateSupabaseConfig}
-              onImportState={store.importStateJSON}
-              onResetDemo={store.resetDemoData}
-              canInstallPWA={Boolean(deferredPrompt)}
-              onInstallPWA={handleInstallPWA}
-            />
-          )}
-        </main>
-      </div>
+        {activeTab === 'settings' && (
+          <SettingsView
+            state={store.state}
+            supabaseConfig={store.supabaseConfig}
+            syncStatus={store.syncStatus}
+            syncError={store.syncError}
+            onUpdateSettings={store.updateSettings}
+            onUpdateSupabaseConfig={store.updateSupabaseConfig}
+            onImportState={store.importStateJSON}
+            onResetDemo={store.resetDemoData}
+            canInstallPWA={Boolean(deferredPrompt)}
+            onInstallPWA={handleInstallPWA}
+          />
+        )}
+      </main>
 
       {/* MOBILE FLOATING QUICK-ADD BUTTON */}
       <button
         type="button"
         onClick={() => setQuickOpen(true)}
         aria-label="Apuntar rápido"
-        className="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full text-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+        className="md:hidden fixed right-4 bottom-24 z-30 w-13 h-13 rounded-2xl text-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
         style={{
           backgroundColor: currentPartner.color,
           boxShadow: 'var(--shadow-float)',
@@ -361,9 +317,12 @@ export default function App() {
         <Plus className="w-6 h-6 stroke-[2.5]" />
       </button>
 
-      {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-surface)]/92 backdrop-blur-lg border-t border-[var(--border-hairline)] pb-safe">
-        <div className="grid grid-cols-5 px-2 pt-1.5">
+      {/* MOBILE FLOATING GLASS DOCK */}
+      <nav className="md:hidden fixed bottom-3 inset-x-3 z-30 pb-safe pointer-events-none">
+        <div
+          className="pointer-events-auto glass-bar border border-[var(--border-hairline)] rounded-3xl px-2 py-1.5 grid grid-cols-5"
+          style={{ boxShadow: 'var(--shadow-float)' }}
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -372,13 +331,13 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
-                  active ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-muted)]'
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-muted)]'
                 }`}
               >
-                <Icon
-                  className={`w-5 h-5 transition-transform ${active ? 'scale-105 stroke-[2.25]' : ''}`}
-                />
+                <Icon className={`w-[18px] h-[18px] ${active ? 'stroke-[2.25]' : ''}`} />
                 <span className={`text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>
                   {item.label}
                 </span>
@@ -413,9 +372,7 @@ export default function App() {
       {/* TOAST WITH OPTIONAL UNDO */}
       {store.toast && (
         <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-up">
-          <div
-            className="flex items-center gap-3 px-4 py-2.5 rounded-full bg-[var(--ink-primary)] text-[var(--bg-surface)] text-xs font-medium shadow-lg"
-          >
+          <div className="flex items-center gap-3 px-4 py-2.5 rounded-full bg-[var(--ink-primary)] text-[var(--bg-surface)] text-xs font-medium shadow-lg">
             <span>{store.toast.message}</span>
             {store.toast.undo && (
               <button

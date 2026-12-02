@@ -77,8 +77,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       {/* Header & Owner filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif-display text-3xl tracking-tight capitalize">
-            {MONTHS_ES[viewMonth]} <span className="text-[var(--ink-muted)] font-normal">{viewYear}</span>
+          <h1 className="font-display font-bold text-3xl capitalize">
+            {MONTHS_ES[viewMonth]} <span className="text-[var(--ink-muted)] font-medium font-mono-num text-2xl">{viewYear}</span>
           </h1>
         </div>
 
@@ -225,10 +225,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         <div className="lg:col-span-5 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[var(--ink-muted)]">
+              <p className="font-mono-num text-[11px] uppercase tracking-[0.12em] font-semibold text-[var(--ink-muted)]">
                 Agenda del día
               </p>
-              <h2 className="font-serif-display text-xl tracking-tight">
+              <h2 className="font-display font-bold text-xl">
                 {formatLongDateES(selectedDate)}
               </h2>
             </div>

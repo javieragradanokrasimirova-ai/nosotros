@@ -119,7 +119,7 @@ export const EventModal: React.FC<EventModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-serif-display text-2xl tracking-tight">
+          <h2 className="font-display font-bold text-2xl">
             {editingEvent ? 'Editar evento' : 'Nuevo evento'}
           </h2>
           <button

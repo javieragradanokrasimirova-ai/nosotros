@@ -371,7 +371,7 @@ export function useCoupleStore() {
       const list: SharedList = {
         id: uid('list'),
         title: title.trim(),
-        emoji: emoji || '📝',
+        emoji: emoji || 'checklist',
         items: [],
         updatedAt: new Date().toISOString(),
       };
@@ -510,14 +510,22 @@ export function useCoupleStore() {
 
   const updateNote = useCallback(
     (id: string, patch: Partial<QuickNote>) => {
-      mutateState((prev) => ({
-        ...prev,
-        notes: prev.notes.map((n) =>
-          n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n
-        ),
-      }));
+      mutateState(
+        (prev) => ({
+          ...prev,
+          notes: prev.notes.map((n) =>
+            n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n
+          ),
+        }),
+        patch.title !== undefined
+          ? { action: 'editó la nota', target: patch.title || 'Nota', kind: 'note' }
+          : undefined
+      );
+      if (patch.title !== undefined || patch.content !== undefined) {
+        showToast('Nota actualizada');
+      }
     },
-    [mutateState]
+    [mutateState, showToast]
   );
 
   const deleteNote = useCallback(
@@ -551,6 +559,20 @@ export function useCoupleStore() {
       showToast(`Cuenta atrás creada: ${item.title}`);
     },
     [activePartner, mutateState, showToast]
+  );
+
+  const updateCountdown = useCallback(
+    (id: string, patch: Partial<CountdownItem>) => {
+      mutateState(
+        (prev) => ({
+          ...prev,
+          countdowns: prev.countdowns.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        }),
+        patch.title ? { action: 'actualizó cuenta atrás', target: patch.title, kind: 'countdown' } : undefined
+      );
+      showToast('Cuenta atrás actualizada');
+    },
+    [mutateState, showToast]
   );
 
   const deleteCountdown = useCallback(
@@ -632,6 +654,7 @@ export function useCoupleStore() {
     updateNote,
     deleteNote,
     addCountdown,
+    updateCountdown,
     deleteCountdown,
     updateSettings,
     importStateJSON,
