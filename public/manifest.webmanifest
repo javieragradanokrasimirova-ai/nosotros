@@ -1,0 +1,20 @@
+{
+  "name": "Nosotros — Agenda en pareja",
+  "short_name": "Nosotros",
+  "description": "Calendario compartido, recordatorios rápidos, listas y notas en tiempo real para vosotros dos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F0",
+  "theme_color": "#C85A32",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
